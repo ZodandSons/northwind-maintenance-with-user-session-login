@@ -22,6 +22,10 @@ A full-stack web application for maintaining the **Northwind Traders** sample da
 - **Individual IBM i login** and **per-user connection pool** (unchanged from the template)
 - Responsive Bootstrap 5 UI, full TypeScript on client and server
 
+![Main Menu](images/02_main_menu.png)
+
+> A full illustrated **[User Guide (PDF)](docs/Northwind-Maintenance-User-Guide.pdf)** walks through every screen and documents the Redis sessions and per-user connection pools. All screenshots are in [`images/`](images/).
+
 ---
 
 ## Table of Contents
@@ -351,11 +355,49 @@ The brand name, the **Main Menu** button and the breadcrumb all return to the me
 ### Entering an order
 
 1. **Customer** — start typing in the search box; pick the customer with the mouse or the arrow keys + Enter. The panel on the left shows the customer's contact details, address, sales statistics, previous orders and frequently ordered products.
+
+   ![Customer search](images/04_customer_search.png)
+   ![Customer selected](images/05_order_entry_customer.png)
+
 2. **Order details** — choose the salesperson (remembered for next time in this browser), order date (defaults to today), required date (defaults to two weeks out), shipper and freight. Click **Ship to** to review or change the delivery address; it defaults to the customer's address.
 3. **Order lines** — add products with **+ Add Products** (searchable product lookup that stays open so you can add several), with **Add** on the *Frequently Ordered* tab, or by opening a previous order and choosing **Copy Lines to New Order** (current list prices, discontinued products skipped). Adjust unit price, quantity and discount % per line. A warning appears when the quantity exceeds stock; the line total and order totals update as you type.
+
+   ![Previous order with Copy Lines to New Order](images/07_order_view_modal.png)
+   ![Order lines, ship-to address and totals](images/08_order_lines.png)
+   ![Product Lookup](images/09_product_lookup.png)
+
 4. **Place Order** — validates everything, asks for confirmation and saves the order. The confirmation banner shows the new order number, with buttons to view it, enter another order for the same customer, or start over with a new customer.
 
+   ![Place Order confirmation](images/10_place_order_confirm.png)
+
 > Stock levels are shown for guidance only — placing an order does not change `UNITSINSTOCK`, matching standard Northwind behaviour. Existing orders can be changed through **Orders** and **Order Details** maintenance.
+
+### Customer and Product Inquiry
+
+![Customer Inquiry](images/11_customer_inquiry.png)
+![Product Inquiry with sales history](images/13_product_detail.png)
+
+### Table maintenance
+
+Every table uses the same list / view / edit / create screens, generated from the table registry.
+
+![Customers list](images/14_customers_list.png)
+![Edit customer](images/17_customer_edit.png)
+![New product with foreign-key drop-downs](images/20_product_new_form.png)
+
+<details>
+<summary>More screenshots</summary>
+
+![Order Entry before a customer is chosen](images/03_order_entry_empty.png)
+![Frequently Ordered tab](images/06_frequently_ordered.png)
+![Product Inquiry search](images/12_product_inquiry.png)
+![Customer search](images/15_customers_search.png)
+![Customer detail](images/16_customer_detail.png)
+![Orders maintenance](images/18_orders_list.png)
+![Order Details maintenance (composite key)](images/19_order_details_list.png)
+![Employees maintenance](images/21_employees_list.png)
+
+</details>
 
 ---
 
@@ -364,6 +406,8 @@ The brand name, the **Main Menu** button and the breadcrumb all return to the me
 ### Login
 
 Each user authenticates with their own IBM i (OS/400) user profile and password. There is no separate application user database — the IBM i is the single source of truth for user identity.
+
+![Sign-in screen](images/01_login.png)
 
 **Login flow:**
 
@@ -543,6 +587,8 @@ northwind-maintenance-with-user-session-login/
 ├── .env.example
 ├── package.json                    # Root workspace — shared scripts
 ├── sql/                            # Northwind DDL, data load and data dictionary
+├── docs/                           # Northwind-Maintenance-User-Guide.pdf
+├── images/                         # Application screenshots (used by this README and the user guide)
 │
 ├── server/src/
 │   ├── config/                     # database.ts (per-user pool, IBMI_LIBRARY), redis.ts, env.ts
