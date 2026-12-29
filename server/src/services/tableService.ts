@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { BindingValue } from '@ibm/mapepire-js';
 import { PoolType, getLibrary } from '../config/database.js';
 import {
   ColumnDef,
@@ -53,8 +54,10 @@ export async function run<T = Record<string, unknown>>(
   parameters: SqlValue[] = []
 ): Promise<T[]> {
   try {
+    // Mapepire's BindingValue type omits null, but parameters are sent to the
+    // server as JSON and a null binds as SQL NULL — which nullable columns need.
     const result = parameters.length
-      ? await pool.execute<T>(sql, { parameters })
+      ? await pool.execute<T>(sql, { parameters: parameters as BindingValue[] })
       : await pool.execute<T>(sql);
     return (result.data ?? []) as T[];
   } catch (error) {

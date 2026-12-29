@@ -3,3 +3,8 @@ dist/
 .env
 *.log
 .DS_Store
+
+# TypeScript build output from `tsc -b` in client/
+*.tsbuildinfo
+client/vite.config.js
+client/vite.config.d.ts
