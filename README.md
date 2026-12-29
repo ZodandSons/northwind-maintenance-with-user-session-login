@@ -1,5 +1,7 @@
 # Northwind Maintenance
 
+[![Tests](https://github.com/ZodandSons/northwind-maintenance-with-user-session-login/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ZodandSons/northwind-maintenance-with-user-session-login/actions/workflows/test.yml?query=branch%3Amain)
+
 A full-stack web application for maintaining the **Northwind Traders** sample database on IBM i (Db2 for i), with an **Order Entry** panel for customer service representatives. Built from the *customer-maintenance-with-user-session-login* template: React, TypeScript, Express, and IBM's Mapepire JS for IBM i database connectivity, with the same per-user IBM i login and Redis-backed sessions.
 
 ## Features
