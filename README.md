@@ -47,6 +47,7 @@ A full-stack web application for maintaining the **Northwind Traders** sample da
 13. [How the Maintenance Screens Work](#how-the-maintenance-screens-work)
 14. [Project Structure](#project-structure)
 15. [Troubleshooting](#troubleshooting)
+16. [License](#license)
 
 ---
 
@@ -704,3 +705,12 @@ The signed-in profile lacks authority to the table. Grant `*CHANGE` (or the SQL 
 ### Port already in use
 
 Change the `PORT` value in your `.env` file to a free port, then restart the server.
+
+---
+
+
+## License
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the [GNU General Public License](LICENSE) for more details.
