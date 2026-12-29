@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { orderEntryService } from '../src/services/orderEntryService.js';
+import { DISCOUNT_EXACT, LINE_AMOUNT, orderEntryService } from '../src/services/orderEntryService.js';
 import { OrderEntrySchema } from '../src/models/orderEntry.js';
+import type { PoolType } from '../src/config/database.js';
 import { fakePool, sql } from './helpers.js';
 
 beforeEach(() => {
@@ -95,6 +96,40 @@ describe('createOrder', () => {
     const { pool } = fakePool(refsOk, productsOk, [{ ORDERID: 11078 }], new Error('[SQL0913] locked'), new Error('gone'));
     await expect(orderEntryService.createOrder(pool, order())).rejects.toMatchObject({ statusCode: 409 });
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('cleanup failed'), expect.anything());
+  });
+});
+
+describe('line amount SQL', () => {
+  it('snaps the REAL discount to an exact 4-decimal fraction', () => {
+    expect(DISCOUNT_EXACT).toBe('CAST(ROUND(d.DISCOUNT * 10000, 0) AS DECIMAL(5, 0)) * 0.0001');
+  });
+
+  it('only uses the discount through the exact expression, then rounds to cents', () => {
+    expect(LINE_AMOUNT).toBe(`CAST(ROUND(d.UNITPRICE * d.QUANTITY * (1 - ${DISCOUNT_EXACT}), 2) AS DECIMAL(19, 2))`);
+    expect(LINE_AMOUNT.replace(DISCOUNT_EXACT, '')).not.toContain('DISCOUNT');
+  });
+
+  it('recovers every 4-decimal discount exactly from its REAL value', () => {
+    // Model of DISCOUNT_EXACT: the client sends discounts with 4 decimals and Db2 stores them as REAL
+    for (let k = 0; k <= 10000; k++) {
+      const stored = Math.fround(k / 10000);
+      expect(Math.round(stored * 10000)).toBe(k); // multiplied in double precision
+      expect(Math.round(Math.fround(stored * 10000))).toBe(k); // or in single precision
+    }
+  });
+
+  it.each([
+    ['getOrder', (pool: PoolType) => orderEntryService.getOrder(pool, 1), [[{ ORDERID: 1 }], []], 1],
+    ['customerSummary', (pool: PoolType) => orderEntryService.customerSummary(pool, 'ALFKI'), [[{ CUSTOMERID: 'ALFKI' }], [{}]], 1],
+    ['customerOrders', (pool: PoolType) => orderEntryService.customerOrders(pool, 'ALFKI', 1, 10), [[{ TOTAL: 0 }], []], 1],
+    ['productHistory (stats)', (pool: PoolType) => orderEntryService.productHistory(pool, 1), [[{}], []], 0],
+    ['productHistory (recent)', (pool: PoolType) => orderEntryService.productHistory(pool, 1), [[{}], []], 1],
+  ] as const)('%s computes amounts with the exact expression', async (_name, call, results, callIndex) => {
+    const { pool, execute } = fakePool(...(results as unknown as unknown[][]));
+    await call(pool);
+    const statement = execute.mock.calls[callIndex][0];
+    expect(statement).toContain(LINE_AMOUNT);
+    expect(statement.split(LINE_AMOUNT).join('')).not.toMatch(/\(\s*1\s*-\s*d\.DISCOUNT\s*\)/);
   });
 });
 

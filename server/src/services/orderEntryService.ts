@@ -4,8 +4,20 @@ import { OrderEntry } from '../models/orderEntry.js';
 import { httpError } from '../middleware/dbErrors.js';
 import { PaginatedResponse, SqlValue, run, tableService } from './tableService.js';
 
-/** Extended line amount rounded to cents: price × qty × (1 − discount). */
-const LINE_AMOUNT = 'CAST(ROUND(d.UNITPRICE * d.QUANTITY * (1 - d.DISCOUNT), 2) AS DECIMAL(19, 2))';
+/**
+ * DISCOUNT is a REAL (0.35 is stored as 0.3499999940…). Snap it to an exact
+ * 4-decimal fraction — ROUND(× 10000) gives a whole number, then × 0.0001 is
+ * DECIMAL(10, 4) — so the rest of the calculation stays in exact decimal
+ * arithmetic instead of floating point.
+ */
+export const DISCOUNT_EXACT = 'CAST(ROUND(d.DISCOUNT * 10000, 0) AS DECIMAL(5, 0)) * 0.0001';
+
+/**
+ * Extended line amount: price × qty × (1 − discount), rounded half up to cents.
+ * Exact decimal throughout: DECIMAL(19,4) × SMALLINT × DECIMAL(16,4) is
+ * DECIMAL(31,8), so 1.005 rounds to 1.01 as it does on the Order Entry screen.
+ */
+export const LINE_AMOUNT = `CAST(ROUND(d.UNITPRICE * d.QUANTITY * (1 - ${DISCOUNT_EXACT}), 2) AS DECIMAL(19, 2))`;
 
 type Row = Record<string, unknown>;
 
