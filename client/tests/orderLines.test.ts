@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lineAmount, lineErrors, orderTotals } from '../src/components/orderEntry/orderLines';
+import { lineAmount, lineErrors, orderTotals, toCents } from '../src/components/orderEntry/orderLines';
 
 const line = (UNITPRICE: string, QUANTITY: string, DISCOUNTPCT = '0') => ({ UNITPRICE, QUANTITY, DISCOUNTPCT });
 
@@ -17,6 +17,13 @@ describe('lineAmount', () => {
     expect(lineAmount(line('19.45', '7', '15'))).toBe(115.73); // 115.7275
     expect(lineAmount(line('10.25', '3', '10'))).toBe(27.68); // 27.675
     expect(lineAmount(line('0.10', '3'))).toBe(0.3); // not 0.30000000000000004
+  });
+
+  it('rounds half a cent up even when floating point stores it just below', () => {
+    expect(lineAmount(line('1.005', '1'))).toBe(1.01); // 1.005 is stored as 1.00499999…
+    expect(lineAmount(line('1.015', '1'))).toBe(1.02);
+    expect(lineAmount(line('1.255', '1'))).toBe(1.26);
+    expect(lineAmount(line('2.01', '1', '50'))).toBe(1.01); // 1.005 after discount
   });
 
   it('handles fractional discounts', () => {
@@ -40,7 +47,28 @@ describe('lineAmount', () => {
   });
 });
 
+describe('toCents', () => {
+  it.each([
+    [1.005, 1.01],
+    [1.015, 1.02],
+    [2.675, 2.68],
+    [8.345, 8.35],
+    [0.005, 0.01],
+    [0.004999, 0],
+    [1234567.885, 1234567.89],
+    [0.1 + 0.2, 0.3],
+    [151.2, 151.2],
+    [0, 0],
+  ])('rounds %d to %d', (input, expected) => {
+    expect(toCents(input)).toBe(expected);
+  });
+});
+
 describe('orderTotals', () => {
+  it('rounds a half-cent freight up in the total', () => {
+    expect(orderTotals([line('10', '1')], '1.005').total).toBe(11.01);
+  });
+
   it('sums the lines, adds freight and counts units', () => {
     const totals = orderTotals([line('14.00', '12', '10'), line('9.80', '10')], '10.00');
     expect(totals).toEqual({ subtotal: 249.2, freight: 10, total: 259.2, totalQty: 22 });
