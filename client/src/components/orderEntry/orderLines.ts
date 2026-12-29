@@ -1,6 +1,11 @@
 import { DraftLine } from '../../types/orderEntry';
 
-const toCents = (n: number) => Math.round(n * 100) / 100;
+/**
+ * Rounds half up to cents. Binary floating point stores 1.005 as 1.00499999…,
+ * so plain Math.round(n * 100) would give 1.00; trimming to 15 significant
+ * digits first removes that noise and gives 1.01.
+ */
+export const toCents = (n: number) => Math.round(Number((n * 100).toPrecision(15))) / 100;
 
 /** Extended amount for one line: price × quantity × (1 − discount%), rounded to cents. Blank or invalid inputs count as 0. */
 export function lineAmount(l: Pick<DraftLine, 'UNITPRICE' | 'QUANTITY' | 'DISCOUNTPCT'>): number {
