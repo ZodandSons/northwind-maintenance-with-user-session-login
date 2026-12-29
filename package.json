@@ -12,6 +12,7 @@
     "build:server": "npm run build -w server",
     "build:client": "npm run build -w client",
     "build": "npm run build:server && npm run build:client",
-    "start": "npm run start -w server"
+    "start": "npm run start -w server",
+    "test": "npm run test -w server && npm run test -w client"
   }
 }

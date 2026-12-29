@@ -39,11 +39,12 @@ A full-stack web application for maintaining the **Northwind Traders** sample da
 7. [Running the Application](#running-the-application)
 8. [Using the Application](#using-the-application)
 9. [Authentication and Session Management](#authentication-and-session-management)
-10. [Building for Production](#building-for-production)
-11. [API Reference](#api-reference)
-12. [How the Maintenance Screens Work](#how-the-maintenance-screens-work)
-13. [Project Structure](#project-structure)
-14. [Troubleshooting](#troubleshooting)
+10. [Running the Tests](#running-the-tests)
+11. [Building for Production](#building-for-production)
+12. [API Reference](#api-reference)
+13. [How the Maintenance Screens Work](#how-the-maintenance-screens-work)
+14. [Project Structure](#project-structure)
+15. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -456,6 +457,27 @@ The session cookie is:
 - `httpOnly` — not accessible to client-side JavaScript
 - `sameSite: lax` — protects against CSRF for standard navigation
 - `secure: true` in production (requires HTTPS)
+
+---
+
+
+## Running the Tests
+
+Unit tests use [Vitest](https://vitest.dev/) and need no IBM i, Mapepire or Redis connection: database calls run against a fake connection pool.
+
+```bash
+npm test                      # server and client
+npm test -w server            # server only
+npm test -w client            # client only
+npm run test:watch -w server  # re-run on change
+```
+
+| Workspace | Location | Covers |
+|-----------|----------|--------|
+| `server` | `server/tests/` | Db2 error translation, request validation, auth middleware, connection-pool clean-up, the table registry, generated Zod schemas, the generic CRUD service (SQL, paging, search, keys) and Order Entry (validation, totals, discontinued products, removing the header after a failed line insert) |
+| `client` | `client/tests/` | Formatting helpers, the API error/401 handling, `Pagination` and the type-ahead `CustomerSearch` (React Testing Library, jsdom) |
+
+Tests live outside `src/`, so `npm run build` does not compile them.
 
 ---
 
