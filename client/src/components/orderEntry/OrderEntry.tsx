@@ -12,6 +12,7 @@ import { createOrder } from '../../api/orderEntryApi';
 import { getLookup } from '../../api/tableApi';
 import { getErrorMessage } from '../../api/http';
 import { formatMoney, todayIso } from '../../utils/format';
+import { lineAmount, lineErrors, orderTotals } from './orderLines';
 import type { Screen } from '../../App';
 
 interface OrderEntryProps {
@@ -57,24 +58,6 @@ function newHeader(): HeaderState {
     SHIPPOSTALCODE: '',
     SHIPCOUNTRY: '',
   };
-}
-
-const lineAmount = (l: DraftLine) => {
-  const price = Number(l.UNITPRICE) || 0;
-  const qty = Number(l.QUANTITY) || 0;
-  const disc = (Number(l.DISCOUNTPCT) || 0) / 100;
-  return Math.round(price * qty * (1 - disc) * 100) / 100;
-};
-
-function lineErrors(l: DraftLine): string[] {
-  const errs: string[] = [];
-  const qty = Number(l.QUANTITY);
-  if (!Number.isInteger(qty) || qty < 1 || qty > 32767) errs.push('Quantity must be a whole number from 1 to 32767');
-  const price = Number(l.UNITPRICE);
-  if (l.UNITPRICE.trim() === '' || !Number.isFinite(price) || price < 0) errs.push('Unit price must be 0 or more');
-  const disc = Number(l.DISCOUNTPCT || 0);
-  if (!Number.isFinite(disc) || disc < 0 || disc > 100) errs.push('Discount must be between 0 and 100%');
-  return errs;
 }
 
 /**
@@ -193,10 +176,7 @@ export function OrderEntry({ initialCustomerId, onNavigate }: OrderEntryProps) {
 
   // ─────────────── totals & validation ───────────────
 
-  const subtotal = Math.round(lines.reduce((s, l) => s + lineAmount(l), 0) * 100) / 100;
-  const freight = Number(header.FREIGHT) || 0;
-  const total = Math.round((subtotal + freight) * 100) / 100;
-  const totalQty = lines.reduce((s, l) => s + (Number(l.QUANTITY) || 0), 0);
+  const { subtotal, freight, total, totalQty } = orderTotals(lines, header.FREIGHT);
 
   const headerErrors: Partial<Record<keyof HeaderState | 'customer' | 'lines', string>> = {};
   if (!customerId) headerErrors.customer = 'Select a customer';
